@@ -1,0 +1,112 @@
+/* Custom styles for BOM Comparison Tool */
+
+body {
+    background-color: #f8f9fa;
+}
+
+.container {
+    max-width: 1200px;
+}
+
+.card-header {
+    font-weight: bold;
+    background-color: #e9ecef;
+}
+
+/* Styling for comparison tables */
+.comparison-table-container {
+    margin-bottom: 30px;
+    border: 1px solid #dee2e6;
+    border-radius: 0.25rem;
+    overflow-x: auto; /* Enable horizontal scrolling for wide tables */
+}
+
+.comparison-table {
+    width: 100%;
+    margin-bottom: 0; /* Remove default table margin */
+    border-collapse: collapse; /* Ensure borders are collapsed */
+}
+
+.comparison-table th,
+.comparison-table td {
+    padding: 0.75rem;
+    vertical-align: top;
+    border: 1px solid #dee2e6;
+    white-space: nowrap; /* Prevent text wrapping in cells */
+}
+
+.comparison-table th {
+    background-color: #f2f2f2;
+    font-weight: bold;
+    text-align: left;
+}
+
+/* Highlight colors for differences */
+.highlight-added {
+    background-color: #d4edda; /* Light green */
+}
+
+.highlight-removed {
+    background-color: #f8d7da; /* Light red */
+}
+
+.highlight-modified {
+    background-color: #fff3cd; /* Light yellow */
+}
+
+.highlight-cell {
+    background-color: #ffeeba; /* Slightly darker yellow for individual cell changes */
+    font-weight: bold;
+}
+
+/* Status badges */
+.badge-added {
+    background-color: #28a745; /* Green */
+    color: white;
+}
+
+.badge-removed {
+    background-color: #dc3545; /* Red */
+    color: white;
+}
+
+.badge-modified {
+    background-color: #ffc107; /* Yellow */
+    color: #212529;
+}
+
+.badge-unchanged {
+    background-color: #6c757d; /* Gray */
+    color: white;
+}
+
+/* Loading spinner */
+#loadingSpinner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 150px; /* Give it some space */
+}
+
+.spinner-border {
+    width: 3rem;
+    height: 3rem;
+}
+
+/* Sticky columns for MPN and Status */
+.comparison-table th:nth-child(1),
+.comparison-table td:nth-child(1) { /* MPN column */
+    position: sticky;
+    left: 0;
+    z-index: 10; /* Ensure it's above scrolling content */
+    background-color: #f2f2f2; /* Match header background */
+}
+
+.comparison-table th:nth-child(2),
+.comparison-table td:nth-child(2) { /* Status column */
+    position: sticky;
+    left: 120px; /* Estimated width of MPN column. May need dynamic adjustment with JS. */
+    z-index: 9; /* Slightly lower than MPN but still sticky */
+    background-color: #f2f2f2; /* Match header background */
+}

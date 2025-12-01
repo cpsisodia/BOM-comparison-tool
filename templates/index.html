@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BOM Comparison Tool</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <div class="container mt-5">
+        <h1 class="mb-4 text-center">BOM Comparison Tool</h1>
+
+        <div class="card mb-4">
+            <div class="card-header">
+                Upload BOM Files
+            </div>
+            <div class="card-body">
+                <form id="uploadForm">
+                    <div class="mb-3">
+                        <label for="masterFile" class="form-label">Master BOM (XLSX only)</label>
+                        <input class="form-control" type="file" id="masterFile" name="master_file" accept=".xlsx" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="targetFiles" class="form-label">Target BOMs (1-5 files, any supported format)</label>
+                        <input class="form-control" type="file" id="targetFiles" name="target_files" multiple accept=".csv,.xlsx,.docx,.pdf,.txt" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Compare BOMs</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="loadingSpinner" class="text-center mt-5" style="display: none;">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-2">Comparing BOMs, please wait...</p>
+        </div>
+
+        <div id="comparisonResults" class="mt-5" style="display: none;">
+            <h2 class="mb-4">Comparison Results</h2>
+            <div id="resultsContainer">
+                <!-- Comparison tables will be injected here -->
+            </div>
+            <button id="downloadJsonBtn" class="btn btn-success mt-4" style="display: none;">Download Comparison JSON</button>
+        </div>
+
+        <div id="errorAlert" class="alert alert-danger mt-4" role="alert" style="display: none;">
+            <!-- Error messages will be injected here -->
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='scripts.js') }}"></script>
+</body>
+</html>
