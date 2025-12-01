@@ -95,3 +95,7 @@ The application logs its activities and potential errors to `app.log` file locat
 -   More sophisticated difference visualization options.
 -   Ability to configure comparison fields via the UI.
 -   Improved error handling and user feedback on the frontend.
+-   
+
+![BOM Comparison Tool Demo](https://github.com/cpsisodia/BOM-comparison-tool/blob/main/brave_2025-12-01_19-08-15.gif)
+
