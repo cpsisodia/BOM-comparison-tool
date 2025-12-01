@@ -91,3 +91,16 @@ Store the error logs in a text file.
 
 
 @bom_comparison_prompt.md contains my actual requirement: Parsing DOC files containing table-formatted data is not working. Add logging for debugging and then fix the issue.
+
+ @read all text from pdf and then parse text if table not found.
+
+
+@add pdg data in log file for debugge
+
+@pdf_parse_bom_table.md use file for pdf parse logic
+
+@Make the Status column sticky.  
+
+@check log and fix error 
+
+@check log and fix error 

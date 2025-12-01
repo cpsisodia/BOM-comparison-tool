@@ -59,6 +59,12 @@ body {
     font-weight: bold;
 }
 
+.highlight-blank-modified {
+    background-color: #ffdddd !important; /* Light red/pink for blank modified cells */
+    font-weight: bold;
+    border: 1px dashed #dc3545; /* Optional: add a dashed border for more emphasis */
+}
+
 /* Status badges */
 .badge-added {
     background-color: #28a745; /* Green */

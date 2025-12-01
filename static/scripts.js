@@ -173,7 +173,11 @@ document.addEventListener('DOMContentLoaded', function() {
 
                     // Apply highlight if this cell was modified
                     if (rowData.highlights && rowData.highlights[key]) {
-                        cell.classList.add('highlight-cell');
+                        if (cell.textContent.trim() === '') {
+                            cell.classList.add('highlight-blank-modified'); // New class for blank modified cells
+                        } else {
+                            cell.classList.add('highlight-blank-modified'); // Existing class for non-blank modified cells
+                        }
                     }
                     row.appendChild(cell);
                 });

@@ -4,6 +4,7 @@ from docx import Document
 import pdfplumber
 from collections import defaultdict
 import logging
+import re # Added import for regex
 
 # Configure logging to a file
 log_file_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'app.log')
@@ -29,10 +30,11 @@ def standardize_and_clean_df(df):
     seen_counts = defaultdict(int)
     for col in df.columns:
         original_col = col
-        while col in new_cols:
+        current_col_name = original_col
+        while current_col_name in new_cols:
             seen_counts[original_col] += 1
-            col = f"{original_col}.{seen_counts[original_col]}"
-        new_cols.append(col)
+            current_col_name = f"{original_col}.{seen_counts[original_col]}"
+        new_cols.append(current_col_name)
     df.columns = new_cols
 
     logging.info("Columns after de-duplication: %s", df.columns.tolist())
@@ -175,17 +177,99 @@ def parse_docx(file_path):
         logging.error(f"Error parsing DOCX file {file_path}: {e}", exc_info=True)
         return None
 
+def parse_text_for_bom_data(text_content):
+    logging.info("Attempting to parse BOM data from unstructured text using line-by-line regex.")
+    data = []
+    
+    # Regex for Reference Designators at the start of a line:
+    # Handles "C1, C3, C9", "A1", "C5, C11, ... C27"
+    ref_des_start_pattern = r'^\s*([A-Z]\d+(?:,\s*[A-Z]\d+)*(?:,\s*\.\.\.\s*[A-Z]\d+)?(?:,\s*[A-Z]\d+)*)\s+'
+    
+    # Regex for Quantity: one or more digits
+    qty_pattern = r'(\d+)\s+'
+
+    # Regex for MPN: alphanumeric with hyphens, slashes, dots, plus signs
+    mpn_pattern = r'([A-Za-z0-9\-\./\+]+)\s*'
+
+    lines = text_content.split('\n')
+    for line in lines:
+        line = line.strip()
+        if not line:
+            continue
+
+        item = {
+            "Reference designators": "",
+            "Quantity": "",
+            "Identified MPN": "",
+            "Manufacturer": ""
+        }
+
+        # Try to extract Reference Designators
+        ref_des_match = re.match(ref_des_start_pattern, line, re.IGNORECASE)
+        if ref_des_match:
+            item["Reference designators"] = ref_des_match.group(1).strip()
+            remaining_line = line[ref_des_match.end():].strip()
+
+            # Try to extract Quantity
+            qty_match = re.match(qty_pattern, remaining_line)
+            if qty_match:
+                item["Quantity"] = qty_match.group(1).strip()
+                remaining_line = remaining_line[qty_match.end():].strip()
+
+            # Try to extract MPN
+            mpn_match = re.match(mpn_pattern, remaining_line)
+            if mpn_match:
+                item["Identified MPN"] = mpn_match.group(1).strip()
+                remaining_line = remaining_line[mpn_match.end():].strip()
+            
+            # Whatever is left is the Manufacturer
+            item["Manufacturer"] = remaining_line.strip()
+            data.append(item)
+        else:
+            logging.warning(f"Line did not match expected BOM format (Ref Des not found at start): {line}")
+    
+    if data:
+        logging.info(f"Successfully extracted {len(data)} items from unstructured text.")
+        return pd.DataFrame(data)
+    else:
+        logging.warning("No BOM data extracted from unstructured text.")
+        return None
+
 def parse_pdf(file_path):
     try:
         logging.info(f"Parsing PDF file: {file_path}")
         with pdfplumber.open(file_path) as pdf:
-            page = pdf.pages[0]
-            table = page.extract_table()
-            if not table:
-                logging.warning(f"No table found on the first page of PDF file: {file_path}")
-                return None
-            df = pd.DataFrame(table[1:], columns=table[0])
-            logging.info(f"Successfully parsed PDF file: {file_path} into DataFrame with {len(df)} rows.")
+            all_text = ""
+            for page in pdf.pages:
+                all_text += page.extract_text() + "\n" # Extract all text from all pages
+
+            # Log the extracted text content (truncated if too long)
+            if all_text:
+                log_text = all_text[:1000] + "..." if len(all_text) > 1000 else all_text
+                logging.info(f"Extracted text from PDF (first 1000 chars): \n{log_text}")
+            else:
+                logging.info("No text extracted from PDF.")
+
+            # First, try to extract tables
+            table_found = False
+            df = None
+            for page in pdf.pages:
+                table = page.extract_table()
+                if table:
+                    df = pd.DataFrame(table[1:], columns=table[0])
+                    table_found = True
+                    logging.info(f"Successfully parsed PDF file: {file_path} into DataFrame from table with {len(df)} rows.")
+                    break # Only take the first table found for now
+
+            if not table_found:
+                logging.warning(f"No table found in PDF file: {file_path}. Attempting to parse unstructured text.")
+                df = parse_text_for_bom_data(all_text)
+                if df is not None:
+                    logging.info(f"Successfully parsed PDF file: {file_path} into DataFrame from text with {len(df)} rows.")
+                else:
+                    logging.warning(f"Failed to parse any BOM data from PDF text: {file_path}")
+                    return None
+            
             return df
     except Exception as e:
         logging.error(f"Error parsing PDF file {file_path}: {e}", exc_info=True)
